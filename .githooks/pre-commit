@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# pre-commit: refuses a commit whose staged changes hold a secret. README.md, "Secret scanning", says
+# what to do when it stops you. GitHub also checks what is pushed to this public repo.
+#
+# The scan stays on this machine. Validation and analysis are off because they send what they find
+# to the provider.
+set -uo pipefail
+
+if ! command -v betterleaks >/dev/null 2>&1; then
+  echo "pre-commit: betterleaks is not installed, so this commit can't be checked for secrets." >&2
+  echo "pre-commit: install it with 'brew install betterleaks', then commit again." >&2
+  echo "pre-commit: other systems: https://github.com/betterleaks/betterleaks/releases" >&2
+  exit 1
+fi
+
+export BETTERLEAKS_VALIDATE=false BETTERLEAKS_ANALYZE=false
+
+args=(--git-diff --redact --no-banner)
+if [ -f .betterleaksignore ]; then args+=(--ignore-file .betterleaksignore); fi
+
+git diff --cached --no-ext-diff --no-textconv --no-color --src-prefix=a/ --dst-prefix=b/ |
+  betterleaks stdin "${args[@]}"
+status=$?
+
+if [ "$status" -ne 0 ]; then
+  echo "pre-commit: commit refused. The scan output above says why, and README.md, \"Secret scanning\", says what to do." >&2
+fi
+exit "$status"

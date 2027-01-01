@@ -65,6 +65,29 @@ cd packages/frontend && npm run dev
 cd packages/mobile && npx expo start
 ```
 
+## Secret scanning
+
+[betterleaks](https://github.com/betterleaks/betterleaks) looks for passwords, API keys and other
+secrets in two places:
+
+- **Before a commit.** `.githooks/pre-commit` scans the staged changes and refuses the commit if it
+  finds something. `pnpm install` turns it on. In a clone you already have, run `pnpm run prepare` once.
+- **On GitHub.** GitHub's own secret scanning and push protection are on for this public repo.
+
+Install it with `brew install betterleaks`, or from the
+[releases page](https://github.com/betterleaks/betterleaks/releases). Without it the hook refuses
+every commit. Findings are hidden in the output and are never sent to a provider.
+
+**If it finds a real secret,** replace it at the provider first. Treat it as leaked, even if it was
+only in an old commit. Then take it out of the code.
+
+**If it is a false alarm,** add a `betterleaks:allow` comment on the same line. Where a comment can't
+go, such as in JSON, add the value's fingerprint to `.betterleaksignore` and commit that file:
+
+```sh
+printf '%s' "$VALUE" | betterleaks fingerprint >> .betterleaksignore
+```
+
 ## License
 
 This project is licensed under the [Business Source License 1.1](LICENSE).

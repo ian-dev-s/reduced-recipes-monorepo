@@ -2,6 +2,7 @@
   "name": "reducedrecipes",
   "private": true,
   "scripts": {
+    "prepare": "if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then git config core.hooksPath .githooks; fi",
     "dev": "pnpm --filter @rr/frontend dev",
     "build": "pnpm --filter @rr/shared build && pnpm --filter @rr/workers build && pnpm --filter @rr/frontend build",
     "deploy": "pnpm --filter @rr/workers run deploy",
